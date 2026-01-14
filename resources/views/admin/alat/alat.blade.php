@@ -53,7 +53,7 @@
                                     <ul class="list-group list-group-flush">
                                         <li class="list-group-item">@money($alat->harga24)<span class="badge bg-light text-dark" style="float: right;">24 Jam</span></li>
                                         <li class="list-group-item">@money($alat->harga12)<span class="badge bg-light text-dark" style="float: right;">12 Jam</span></li>
-                                        <li class="list-group-item">@money($alat->harga6)<span class="badge bg-light text-dark" style="float: right;">6 Jam</span></li>
+                                       
                                     </ul>
                                     <div class="card-footer">
                                         <div class="btn-group" role="group">
@@ -100,7 +100,7 @@
                         <span class="form-text mb-2">Harga ditulis angka saja, tidak perlu tanda titik</span>
                         <div class="col col-4"><input type="number" name="harga24" class="form-control" placeholder="Harga 24jam" required></div>
                         <div class="col col-4"><input type="number" name="harga12" class="form-control" placeholder="Harga 12Jam" required></div>
-                        <div class="col col-4"><input type="number" name="harga6" class="form-control" placeholder="Harga 6jam" required></div>
+                      
                     </div>
                 </div>
                 <div class="mb-3">

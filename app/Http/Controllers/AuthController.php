@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Auth;
 class AuthController extends Controller
 {
     public function index() {
-
+        return view('login'); // file resources/views/login.blade.php
     }
-
+    
     public function authenticate(Request $request) {
         $credentials = $request->validate([
             'email' => 'required|email',
@@ -28,6 +28,11 @@ class AuthController extends Controller
         }
         return back()->with('error', 'Login gagal: tidak ada user terdaftar pada sistem');
     }
+    public function showLoginForm()
+{
+    return view('login'); // ini akan render resources/views/login.blade.php
+}
+
 
     public function logout(Request $request) {
         Auth::logout();

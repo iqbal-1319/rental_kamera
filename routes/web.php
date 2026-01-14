@@ -29,6 +29,7 @@ Route::get('/detail/{id}',[HomeController::class, 'detail'])->name('home.detail'
 Route::post('/login',[AuthController::class, 'authenticate']);
 Route::get('/daftar',[RegisterController::class,'index'])->name('daftar');
 Route::post('/daftar',[RegisterController::class,'store'])->name('register.store');
+Route::get('/login', [AuthController::class, 'index'])->name('login');
 
 Route::get('/forget-password',[ForgetPasswordController::class,'index'])->name('forgetpassword.index');
 Route::post('/forget-password',[ForgetPasswordController::class,'sendResetLink'])->name('forgetpassword.sendlink');

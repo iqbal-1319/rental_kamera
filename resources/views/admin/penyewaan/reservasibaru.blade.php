@@ -40,7 +40,7 @@
                                             <div class="d-block">
                                                 <button type="submit" class="btn btn-success w-100 mt-2" name="btn" value="24"><i class="fas fa-shopping-cart"></i> @money($item->harga24) <b>24jam</b></button>
                                                 <button type="submit" class="btn btn-success w-100 mt-2" name="btn" value="12"><i class="fas fa-shopping-cart"></i> @money($item->harga12) <b>12jam</b></button>
-                                                <button type="submit" class="btn btn-success w-100 mt-2" name="btn" value="6"><i class="fas fa-shopping-cart"></i> @money($item->harga6) <b>6jam</b></button>
+                                              
                                             </div>
                                         </form>
                                     </div>

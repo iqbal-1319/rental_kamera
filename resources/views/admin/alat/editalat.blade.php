@@ -37,11 +37,7 @@
                                         <input type="number" value="{{ $alat->harga12 }}" name="harga12" class="form-control" placeholder="Harga 24jam" required>
                                         <span class="input-group-text"><b>/12jam</b></span>
                                     </div>
-                                    <div class="input-group">
-                                        <span class="input-group-text">Rp</span>
-                                        <input type="number" value="{{ $alat->harga6 }}" name="harga6" class="form-control" placeholder="Harga 24jam" required>
-                                        <span class="input-group-text"><b>/6jam</b></span>
-                                    </div>
+                                 
                                 </div>
                                 <div class="mt-3">
                                     <span class="form-text">Upload Gambar Alat</span>

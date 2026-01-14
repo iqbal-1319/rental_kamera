@@ -31,11 +31,31 @@
                             @endif
                         </div>
                         <img class="card-img-top" src="{{ url('') }}/images/{{ $detail->gambar }}" alt="">
-                        <ul class="list-group list-group-flush">
-                            <li class="list-group-item">@money( $detail->harga24 )<span class="badge bg-light text-dark" style="float: right;">24 Jam</span></li>
-                            <li class="list-group-item">@money( $detail->harga12 )<span class="badge bg-light text-dark" style="float: right;">12 Jam</span></li>
-                            <li class="list-group-item">@money( $detail->harga6 )<span class="badge bg-light text-dark" style="float: right;">6 Jam</span></li>
-                        </ul>
+<div class="mt-3">
+    @if (Auth::check() && Auth::user()->role == 0)
+        <form action="{{ route('cart.store', ['id' => $detail->id, 'userId' => Auth::user()->id]) }}" method="POST">
+            @csrf
+            <div class="d-flex">
+                <button type="submit" class="btn btn-success mx-2" name="btn" value="24">
+                    <i class="fas fa-shopping-cart"></i> @money($detail->harga24) <b>24jam</b>
+                </button>
+            </div>
+        </form>
+    @else
+        <div class="d-flex">
+            <a href="{{ route('login') }}" class="btn btn-outline-primary mx-2">
+                <i class="fas fa-sign-in-alt"></i> Login untuk sewa 24jam
+            </a>
+        </div>
+    @endif
+
+    <p class="text-muted mt-3">
+        <small><i class="fas fa-info-circle me-1"></i>
+        Penyewaan kamera bersifat <strong>harian</strong>. Harga berlaku untuk setiap 24 jam. Silakan tentukan tanggal pengambilan saat checkout.</small>
+    </p>
+</div>
+
+
                     </div>
                 </div>
                 <div class="col-md-12 col-lg-8 mb-4">
@@ -44,17 +64,23 @@
                             <h4><span class="badge bg-warning">{{ $detail->category->nama_kategori }}</span></h4>
                             <h1><b>{{ $detail->nama_alat }}</b></h1>
                             <p class="text-muted">{{ $detail->deskripsi }}</p>
-                            @if (Auth::check() && Auth::user()->role == 0)
-                            <form action="{{ route('cart.store',['id' => $detail->id, 'userId' => Auth::user()->id]) }}" method="POST">
-                                @csrf
-                                <div class="d-flex">
-                                    <button type="submit" class="btn btn-success mx-2" name="btn" value="24"><i class="fas fa-shopping-cart"></i> @money($detail->harga24) <b>24jam</b></button>
-                                    <button type="submit" class="btn btn-success mx-2" name="btn" value="12"><i class="fas fa-shopping-cart"></i> @money($detail->harga12) <b>12jam</b></button>
-                                    <button type="submit" class="btn btn-success mx-2" name="btn" value="6"><i class="fas fa-shopping-cart"></i> @money($detail->harga6) <b>6jam</b></button>
-                                </div>
-                            </form>
-                            <p class="text-muted">Anda sedang login sebagai <b>{{ Auth::user()->name }}</b></p>
-                            @endif
+                            <div class="d-flex">
+    @if (Auth::check() && Auth::user()->role == 0)
+        <form action="{{ route('cart.store', ['id' => $detail->id, 'userId' => Auth::user()->id]) }}" method="POST" class="d-flex">
+            @csrf
+            <button type="submit" class="btn btn-success mx-2" name="btn" value="24">
+                <i class="fas fa-shopping-cart"></i> @money($detail->harga24) <b>24jam</b>
+            </button>
+           
+        </form>
+    @else
+        <a href="{{ route('login') }}" class="btn btn-success mx-2">
+            <i class="fas fa-shopping-cart"></i> @money($detail->harga24) <b>24jam</b>
+        </a>
+       
+    @endif
+</div>
+
                             <hr>
                             <h6><i>Daftar Pinjaman Mendatang</i></h6>
                             <table class="table">

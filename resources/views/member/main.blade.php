@@ -1,90 +1,560 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-
-        <!-- Bootstrap CSS -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-        <link href="https://cdn.jsdelivr.net/npm/simple-datatables@latest/dist/style.css" rel="stylesheet"/>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js" crossorigin="anonymous"></script>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-        <title>Member Area</title>
-    </head>
-    <body style="padding-bottom: 90px">
-        <nav class="navbar navbar-dark bg-dark">
-            <div class="container-fluid">
-                <span class="navbar-brand mb-0 h1">Member Area</span>
-                <div class="d-flex text-light">
-                    <div class="nav-item dropdown">
-                        <a class="link-light dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                          {{ Auth::user()->name }}
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-                          <li><a class="dropdown-item" href="{{ route('akun.pengaturan') }}">Pengaturan Akun</a></li>
-                          <li><a class="dropdown-item" href="{{ route('logout') }}">Logout</a></li>
-                        </ul>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Blangshooot Rental Kamera - Member Area">
+    <meta name="author" content="Blangshoot Rental">
+    <title>Blangshoots</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- DataTables -->
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@latest/dist/style.css" rel="stylesheet">
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2e86de;
+            --secondary-color: #222f3e;
+            --accent-color: #54a0ff;
+            --light-color: #f5f6fa;
+            --dark-color: #2c3e50;
+            --success-color: #10ac84;
+            --warning-color: #ff9f43;
+            --danger-color: #ee5253;
+            --sidebar-width: 250px;
+            --topbar-height: 60px;
+            --mobile-nav-height: 60px;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            padding-bottom: var(--mobile-nav-height);
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: var(--topbar-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--topbar-height));
+            background-color: white;
+            border-right: 1px solid #e9ecef;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+        }
+        
+        .sidebar-collapsed {
+            left: calc(-1 * var(--sidebar-width));
+        }
+        
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+        
+        .sidebar-heading {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6c757d;
+            font-weight: 600;
+        }
+        
+        .sidebar-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            color: var(--dark-color);
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+            color: var(--primary-color);
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(46, 134, 222, 0.1);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+        
+        .sidebar-icon {
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-badge {
+            margin-left: auto;
+        }
+        
+        /* Topbar */
+        .topbar {
+            height: var(--topbar-height);
+            background-color: white;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+        }
+        
+        .topbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .topbar-brand img {
+            height: 32px;
+            margin-right: 0.75rem;
+        }
+        
+        .topbar-toggler {
+            background: none;
+            border: none;
+            color: #6c757d;
+            margin-right: 1rem;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .topbar-nav {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+        
+        .topbar-nav-item {
+            position: relative;
+            margin-left: 1rem;
+        }
+        
+        .topbar-nav-link {
+            color: #6c757d;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        
+        .topbar-nav-link:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+            color: var(--primary-color);
+        }
+        
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .topbar-user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 0.75rem;
+        }
+        
+        .topbar-user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .topbar-user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark-color);
+        }
+        
+        .topbar-user-role {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        
+        /* Content */
+        .content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            padding: 1.5rem;
+            min-height: calc(100vh - var(--topbar-height));
+            transition: all 0.3s ease;
+        }
+        
+        .content-full {
+            margin-left: 0;
+        }
+        
+        /* Mobile Navigation */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--mobile-nav-height);
+            background-color: white;
+            border-top: 1px solid #e9ecef;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .mobile-nav-list {
+            display: flex;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        
+        .mobile-nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .mobile-nav-link {
+            color: #6c757d;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.5rem;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+        
+        .mobile-nav-link:hover, .mobile-nav-link.active {
+            color: var(--primary-color);
+        }
+        
+        .mobile-nav-icon {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .mobile-nav-text {
+            font-size: 0.7rem;
+        }
+        
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+            padding: 1rem 1.25rem;
+        }
+        
+        .card-title {
+            margin-bottom: 0;
+            font-weight: 600;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #1c75c8;
+            border-color: #1c75c8;
+        }
+        
+        /* Responsive */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                left: calc(-1 * var(--sidebar-width));
+            }
+            
+            .sidebar-show {
+                left: 0;
+                box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            }
+            
+            .content {
+                margin-left: 0;
+            }
+            
+            .topbar-toggler {
+                display: block;
+            }
+            
+            .mobile-nav {
+                display: block;
+            }
+            
+            body {
+                padding-bottom: var(--mobile-nav-height);
+            }
+        }
+        
+        @media (max-width: 767.98px) {
+            .topbar-user-info {
+                display: none;
+            }
+            
+            .topbar {
+                padding: 0 1rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+        }
+        
+        /* Utilities */
+        .shadow-sm {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+        }
+        
+        .shadow {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        .rounded-circle {
+            border-radius: 50% !important;
+        }
+        
+        .bg-light {
+            background-color: var(--light-color) !important;
+        }
+        
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            border-radius: 0.5rem;
+        }
+        
+        .dropdown-item {
+            padding: 0.5rem 1.5rem;
+        }
+        
+        .dropdown-item:active {
+            background-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Topbar -->
+    <header class="topbar shadow-sm">
+        <button class="topbar-toggler" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <a href="{{ route('member.index') }}" class="topbar-brand">
+            <i class="fas fa-camera-retro"></i>
+            <span class="ms-2">Blangshoots</span>
+        </a>
+        
+        <div class="topbar-nav">
+            <div class="topbar-nav-item dropdown">
+                <div class="topbar-user" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="topbar-user-avatar">
+                        {{ substr(Auth::user()->name, 0, 1) }}
                     </div>
+                    <div class="topbar-user-info">
+                        <div class="topbar-user-name">{{ Auth::user()->name }}</div>
+                        <div class="topbar-user-role">Member</div>
+                    </div>
+                    <i class="fas fa-chevron-down ms-2 text-muted small"></i>
                 </div>
-            </div>
-        </nav>
-        <ul class="nav nav-tabs nav-fill d-none d-sm-flex">
-            <li class="nav-item"><a class="nav-link {{ Route::is('member.index') ? 'active': '' }}" href="{{ route('member.index') }}">Explore</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ route('member.index') }}#keranjang" onclick="$('#keranjang').delay(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100)">Keranjang Anda <span class="badge bg-secondary">{{ Auth::user()->cart->count() }}</span></a></li>
-            <li class="nav-item"><a class="nav-link {{ Route::is('order.show') ? 'active': '' }}" href="{{ route('order.show') }}">Reservasi Anda <span class="badge bg-secondary">{{ Auth::user()->payment->count() }}</span></a></li>
-            <li class="nav-item"><a class="nav-link {{ Route::is('member.kalender') ? 'active': '' }}" href="{{ route('member.kalender') }}">Kalender</span></a></li>
-        </ul>
-        <div class="container-fluid px-4 mt-4">
-            {{-- <div class="alert alert-success" role="alert">
-                <p>Selamat datang di member area, sekarang kamu dapat memesan dengan menambahkan alat ke dalam keranjang</p>
-                <p>Baru pernah menyewa disini? simak panduan penyewaan <a href="" class="link-dark">disini</a></p>
-            </div> --}}
-            @yield('container')
-            <!-- Bottom Navbar -->
-            <nav class="navbar navbar-dark bg-dark navbar-expand d-md-none d-lg-none d-xl-none fixed-bottom">
-                <ul class="navbar-nav nav-justified w-100">
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('member.index') ? 'active': '' }}" href="{{ route('member.index') }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
-                            </svg>
-                            <span class="small d-block">Explore</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('member.index') }}#keranjang" onclick="$('#keranjang').delay(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100)">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
-                                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
-                            </svg>
-                            <span class="small d-block">Keranjang</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('order.show') || Route::is('order.detail') ? 'active': '' }}" href="{{ route('order.show') }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-journal-bookmark" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M6 8V1h1v6.117L8.743 6.07a.5.5 0 0 1 .514 0L11 7.117V1h1v7a.5.5 0 0 1-.757.429L9 7.083 6.757 8.43A.5.5 0 0 1 6 8z"/>
-                                <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2z"/>
-                                <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1z"/>
-                            </svg>
-                            <span class="small d-block">Reservasi</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('member.kalender') ? 'active': '' }}" href="{{ route('member.kalender') }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-week" viewBox="0 0 16 16">
-                                <path d="M11 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm-5 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1z"/>
-                                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
-                            </svg>
-                            <span class="small d-block">Kalender</span>
-                        </a>
-                    </li>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuLink">
+                    <li><a class="dropdown-item" href="{{ route('akun.pengaturan') }}">
+                        <i class="fas fa-cog me-2 text-muted"></i>Pengaturan Akun
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ route('logout') }}">
+                        <i class="fas fa-sign-out-alt me-2 text-muted"></i>Logout
+                    </a></li>
                 </ul>
-            </nav>
+            </div>
         </div>
-        <script src="/js/datatables.js"></script>
-        <script src="/js/adminscripts.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/simple-datatables@latest" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
-    </body>
+    </header>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-nav">
+            <div class="sidebar-heading">Menu Utama</div>
+            
+            <a href="{{ route('member.index') }}" class="sidebar-item {{ Route::is('member.index') ? 'active' : '' }}">
+                <i class="fas fa-search sidebar-icon"></i>
+                <span>Explore</span>
+            </a>
+            
+            <a href="{{ route('member.index') }}#keranjang" class="sidebar-item" 
+               onclick="$('#keranjang').delay(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100)">
+                <i class="fas fa-shopping-cart sidebar-icon"></i>
+                <span>Keranjang Anda</span>
+                <span class="badge bg-primary rounded-pill sidebar-badge">{{ Auth::user()->cart->count() }}</span>
+            </a>
+            
+            <a href="{{ route('order.show') }}" class="sidebar-item {{ Route::is('order.show') || Route::is('order.detail') ? 'active' : '' }}">
+                <i class="fas fa-clipboard-list sidebar-icon"></i>
+                <span>Reservasi Anda</span>
+                <span class="badge bg-primary rounded-pill sidebar-badge">{{ Auth::user()->payment->count() }}</span>
+            </a>
+            
+            <a href="{{ route('member.kalender') }}" class="sidebar-item {{ Route::is('member.kalender') ? 'active' : '' }}">
+                <i class="fas fa-calendar-alt sidebar-icon"></i>
+                <span>Kalender</span>
+            </a>
+            
+            <div class="sidebar-heading mt-4">Akun</div>
+            
+            <a href="{{ route('akun.pengaturan') }}" class="sidebar-item {{ Route::is('akun.pengaturan') ? 'active' : '' }}">
+                <i class="fas fa-cog sidebar-icon"></i>
+                <span>Pengaturan Akun</span>
+            </a>
+            
+            <a href="{{ route('logout') }}" class="sidebar-item">
+                <i class="fas fa-sign-out-alt sidebar-icon"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="content" id="content">
+        @yield('container')
+    </main>
+    
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav shadow-sm">
+        <ul class="mobile-nav-list">
+            <li class="mobile-nav-item">
+                <a href="{{ route('member.index') }}" class="mobile-nav-link {{ Route::is('member.index') ? 'active' : '' }}">
+                    <i class="fas fa-search mobile-nav-icon"></i>
+                    <span class="mobile-nav-text">Explore</span>
+                </a>
+            </li>
+            <li class="mobile-nav-item">
+                <a href="{{ route('member.index') }}#keranjang" class="mobile-nav-link" 
+                   onclick="$('#keranjang').delay(100).fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100)">
+                    <i class="fas fa-shopping-cart mobile-nav-icon"></i>
+                    <span class="mobile-nav-text">Keranjang</span>
+                    @if(Auth::user()->cart->count() > 0)
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                            {{ Auth::user()->cart->count() }}
+                        </span>
+                    @endif
+                </a>
+            </li>
+            <li class="mobile-nav-item">
+                <a href="{{ route('order.show') }}" class="mobile-nav-link {{ Route::is('order.show') || Route::is('order.detail') ? 'active' : '' }}">
+                    <i class="fas fa-clipboard-list mobile-nav-icon"></i>
+                    <span class="mobile-nav-text">Reservasi</span>
+                    @if(Auth::user()->payment->count() > 0)
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                            {{ Auth::user()->payment->count() }}
+                        </span>
+                    @endif
+                </a>
+            </li>
+            <li class="mobile-nav-item">
+                <a href="{{ route('member.kalender') }}" class="mobile-nav-link {{ Route::is('member.kalender') ? 'active' : '' }}">
+                    <i class="fas fa-calendar-alt mobile-nav-icon"></i>
+                    <span class="mobile-nav-text">Kalender</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- Scripts -->
+    <script src="/js/datatables.js"></script>
+    <script src="/js/adminscripts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@latest" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.min.js"></script>
+    
+    <script>
+        // Sidebar Toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const content = document.getElementById('content');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    if (window.innerWidth >= 992) {
+                        // Desktop behavior
+                        sidebar.classList.toggle('sidebar-collapsed');
+                        content.classList.toggle('content-full');
+                    } else {
+                        // Mobile behavior
+                        sidebar.classList.toggle('sidebar-show');
+                    }
+                });
+            }
+            
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth < 992 && 
+                    !sidebar.contains(event.target) && 
+                    !sidebarToggle.contains(event.target) && 
+                    sidebar.classList.contains('sidebar-show')) {
+                    sidebar.classList.remove('sidebar-show');
+                }
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 992) {
+                    sidebar.classList.remove('sidebar-show');
+                } else {
+                    sidebar.classList.remove('sidebar-collapsed');
+                    content.classList.remove('content-full');
+                }
+            });
+        });
+    </script>
+</body>
 </html>
